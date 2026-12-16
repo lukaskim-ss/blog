@@ -1,0 +1,119 @@
+# 블로그 재구축 계획
+
+- 작성일: 2026-12-16
+- 참고 문서: [`TECH_STACK.md`](./TECH_STACK.md)(기술 스택), [`DESIGN.md`](./DESIGN.md)(디자인)
+- 목표
+  - 기존 코드를 지우고 `posts/`만 남긴 채 새로 만든다.
+  - 구글, 네이버 등 검색 포털에서 잘 검색되어야 한다(SEO).
+  - 나중에 광고를 붙일 수 있어야 한다.
+- 진행 방식: 단계마다 `next build`와 화면을 확인하고 커밋한다.
+
+## 시작 전에 정할 것
+
+| # | 항목 | 추천 | 결정 |
+|---|---|---|---|
+| 1 | 자체 도메인 | 처음부터 자체 도메인 사용. 나중에 옮기면 검색 순위와 색인을 다시 쌓아야 함. 애드센스가 `*.vercel.app` 주소를 받아주는지는 확인하지 못함 | |
+| 2 | 기존 글 15개의 카테고리 | C++·C# 기술 글이라 4번 슬롯에 "프로그래밍" 카테고리 추가 | |
+| 3 | 테스트용 글 (`test.md`, `test2.md`, `korean-test.md` 등) | 삭제 | |
+| 4 | URL 규칙 | 파일명(영문 slug)을 URL로 쓰고 고정. 기존 주소는 301 리다이렉트 | |
+| 5 | 다크 모드 기본색 | 카테고리 색을 검증한 `#191919`를 바탕으로 정함 | |
+| 6 | 블로그 이름 | 정해질 때까지 `my.log` 사용. 도메인과 함께 결정 | |
+
+## 0단계. 프로젝트 초기화
+
+- 기존 `app/`, `components/`, `lib/`, 설정 파일을 지운다. `posts/`와 문서는 남긴다.
+- `TECH_STACK.md`의 버전대로 Next 16, React 19, TypeScript, Tailwind 4를 설치한다.
+- `package.json`에 `overrides`(`katex`, `postcss-selector-parser`)를 넣는다.
+- **확인:** 빈 페이지 빌드 성공, `npm audit` 0건
+
+## 1단계. 콘텐츠 파이프라인과 URL 설계
+
+- `next.config.mjs`에 `@next/mdx` 플러그인을 연결한다. 모든 플러그인은 문자열이나 절대 경로로 지정한다.
+- `plugins/rehype-katex-mhchem.mjs`를 만든다.
+- `lib/categories.ts`: 카테고리 정의를 한 곳에 모은다(`DESIGN.md`의 슬롯 색).
+- `lib/posts.ts`: `fs`와 `gray-matter`로 글 목록과 메타데이터를 읽는다.
+- frontmatter 형식: `title`, `date`, `updated`, `category`, `tags`, `summary`, `image`
+  - `summary`는 meta description으로, `image`는 대표 이미지(OG)로 쓴다.
+- 기존 글 15개의 frontmatter를 새 형식으로 옮긴다.
+- 파일명을 영문 slug로 바꾸고, 기존 주소는 `next.config`의 `redirects`로 301 리다이렉트한다.
+- **확인:** 기존 `.md` 글이 모두 빌드되는지, `<details>`·`<span>` 같은 HTML이 사라지지 않는지
+
+## 2단계. 본문 렌더링 컴포넌트
+
+- `mdx-components.tsx`: 이미지, 코드 블록, 그리고 `mermaid`·`vega-lite` 코드 블록을 컴포넌트로 바꾸는 연결. 아직 검증하지 않은 부분이라 여기서 확인한다.
+- `Mermaid`: 클라이언트에서 지연 로딩하고, 그려지기 전에 높이를 잡아둔다.
+- `VegaChart`: 서버에서 SVG로 만들고, 한글 글자 너비 계산 함수를 교체한다.
+- `Callout`(메모 박스), `YouTube`(클릭할 때 불러오기): `.mdx`에서 쓰는 컴포넌트
+- **확인:** 수식, mhchem, 코드, 다이어그램, 차트가 한 글에서 모두 렌더링되는지
+
+## 3단계. 화면과 SEO 마크업 (`DESIGN.md` 기준)
+
+- 디자인 토큰을 Tailwind 테마로 옮기고, 글꼴은 `next/font/google`로 불러온다.
+- 공통: 헤더, 푸터, 다크 모드 토글
+- 홈: 소개 영역, 카테고리 필터, 월별 목록, 사이드바(달력, 카테고리, 태그, 구독)
+- 글 상세: 글 머리, 본문, 목차, 이전/다음 글, 같은 카테고리의 다른 글
+- 카테고리 페이지, 태그 페이지
+- **시맨틱 HTML:** 페이지마다 `<h1>`은 하나만 두고, `<article>`, `<nav>`, `<time datetime>`을 쓴다.
+- **이미지:** `next/image`로 크기를 지정하고 `alt` 문구를 반드시 넣는다.
+- **광고 자리 확보:** 글 본문 중간, 글 하단, 사이드바에 광고 자리를 높이를 정해서 비워 둔다. 광고가 늦게 떠도 화면이 밀리지 않게 하기 위해서다. 광고를 켜기 전까지는 숨긴다. `DESIGN.md`에도 반영한다.
+- **확인:** 데스크톱(1280px)과 모바일(390px) 스크린샷을 찍어 시안과 비교
+
+## 4단계. SEO
+
+- **메타데이터:** Next.js Metadata API로 페이지마다 `title`, `description`, `canonical`, Open Graph, Twitter 카드를 넣는다.
+- **`sitemap.xml`, `robots.txt`:** `app/sitemap.ts`, `app/robots.ts`로 자동 생성한다. 네이버 크롤러(Yeti)와 구글 크롤러를 막지 않도록 확인한다.
+- **RSS 피드:** 네이버 서치어드바이저에 제출할 수 있다.
+- **구조화 데이터(JSON-LD):** 글 페이지에 `BlogPosting`을 넣는다. Next.js 공식 가이드대로 `<script>`로 넣고, `<`를 `<`로 바꿔 XSS를 막는다.
+- **OG 이미지:** 글마다 자동 생성한다.
+- **검색 포털 소유 확인:** 구글 Search Console과 네이버 서치어드바이저의 확인 메타 태그를 넣는다(Metadata API의 `verification`).
+
+## 5단계. 광고 준비
+
+- **필수 페이지:** 소개, 개인정보처리방침, 연락처 페이지
+- **`public/ads.txt`:** 넣을 자리만 만들어 두고, 내용은 애드센스 승인 후 받는 값으로 채운다.
+- **유럽 방문자 동의 배너:** 유럽(EEA)·영국·스위스 방문자에게 맞춤 광고를 보여주려면 구글 인증 CMP(동의 관리 도구)가 필수다(구글 공식 정책). 광고를 켤 때 구글의 "개인 정보 보호 및 메시지" 기능으로 해결한다.
+
+## 6단계. 전체 검증
+
+- Turbopack 빌드, `npm audit`, ESLint
+- Playwright로 모든 페이지를 돌며 깨진 링크와 콘솔 에러를 확인한다.
+- Mermaid를 쓰지 않는 페이지에 mermaid 번들이 포함되지 않는지 확인한다.
+- Lighthouse로 SEO와 성능 점수를 확인한다.
+- 구글 리치 결과 테스트로 JSON-LD가 제대로 들어갔는지 확인한다.
+- `sitemap.xml`과 `robots.txt`를 직접 열어서 확인한다.
+- 모든 페이지에 canonical과 description이 있는지 확인한다.
+
+## 7단계. 샘플 포스트 (카테고리별 2개)
+
+| 카테고리 | 글 | 형식 | 보여줄 기능 |
+|---|---|---|---|
+| 게임 개발 | ① 적 AI 상태 머신 만들기 | **`.mdx`** | 직접 조작하는 상태 머신 데모 컴포넌트, Mermaid 상태 다이어그램, GDScript 코드, 거리 공식(KaTeX), `<Callout>` |
+| 게임 개발 | ② 타일맵 충돌 버그 기록 | `.md` | 코드 diff, 시퀀스 다이어그램 |
+| 주식 | ① 분할 매수 원칙 점검 | `.md` | 표, 평균 단가 계산식(KaTeX) |
+| 주식 | ② 포트폴리오 리밸런싱 메모 | `.md` | 비중 차트(Vega-Lite) |
+| 운동 | ① 하체 루틴 재구성 | `.md` | 루틴 표, 주간 일정(Mermaid gantt) |
+| 운동 | ② 러닝 습관 기록 | `.md` | 거리 기록 그래프(Vega-Lite), 페이스 계산식 |
+
+- 차트와 표의 숫자는 글 안에 **"샘플 데이터"라고 명시**한다. 실제 종목명이나 수익률은 쓰지 않는다.
+- 샘플 글도 SEO 항목(`summary`, 대표 이미지 `alt`)을 모두 채운다.
+- 이 글들의 날짜가 달력과 월별 목록에 반영되는지 확인한다.
+
+## 8단계. 배포와 검색 등록
+
+- Vercel에 배포하고 자체 도메인을 연결한다.
+- 구글 Search Console과 네이버 서치어드바이저에 사이트를 등록하고, 사이트맵과 RSS를 제출한다. 계정이 필요해서 사용자가 직접 한다.
+- 글이 어느 정도 쌓이면 애드센스를 신청한다.
+
+## 확인하지 못한 것
+
+- 네이버 쪽 절차(사이트 등록 → 소유 확인 → 사이트맵/RSS 제출, Yeti 차단 주의)는 블로그와 호스팅 업체 문서에서 확인한 내용이다. 네이버 공식 도움말은 직접 확인하지 못했다.
+- 애드센스 승인에 소개·개인정보처리방침 페이지가 필요하다는 점과 `ads.txt` 관련 내용은 구글 공식 문서에서 확인하지 못했다. 일반적으로 권장되는 사항으로 넣었다.
+
+## 참고 자료
+
+- [Next.js 공식 문서 – sitemap.xml / robots.txt / JSON-LD / Metadata](https://github.com/vercel/next.js/tree/canary/docs/01-app)
+- [Google – EEA·영국·스위스 광고 동의 관리(CMP) 요구사항](https://support.google.com/adsense/answer/13554116?hl=en)
+- [Google AdSense – EU 사용자 동의 정책](https://support.google.com/adsense/answer/7670013?hl=en)
+- [Google 검색 센터 – 검색엔진 최적화 시작하기](https://developers.google.com/search/docs/fundamentals/get-started?hl=ko)
+- [인블로그 – 네이버 공식 SEO 가이드 정리](https://inblog.ai/ko/blog/naver-official-seo-guide)
+- [jab-guyver – Yeti용 robots.txt 설정](https://jab-guyver.co.kr/1818)
