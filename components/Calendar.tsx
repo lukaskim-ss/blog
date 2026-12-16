@@ -167,7 +167,8 @@ export function Calendar({
               </span>
             );
           }
-          const label = `${mon}월 ${n}일 기록: ${list
+          // 화면에 보이는 숫자로 시작해야 음성 명령·화면 낭독기와 맞는다(접근성 검사).
+          const label = `${n}일 기록: ${list
             .map((p) => `${p.title} (${catOf(p.category)?.name ?? ''})`)
             .join(', ')}`;
           return (

@@ -147,6 +147,19 @@
 - 구글 리치 결과 테스트로 JSON-LD가 제대로 들어갔는지 확인한다.
 - `sitemap.xml`과 `robots.txt`를 직접 열어서 확인한다.
 - 모든 페이지에 canonical과 description이 있는지 확인한다.
+- **완료 (2026-12-16, 7단계 샘플 글 포함):**
+
+  | 항목                                   | 결과                                                                                                                   |
+  | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+  | 빌드 / ESLint / Prettier / `npm audit` | 통과 / 통과 / 통과 / 취약점 0건                                                                                        |
+  | sitemap의 48개 페이지 (Playwright)     | 모두 200, h1 1개, canonical·description·og:image 있음, alt 없는 이미지 0개, 콘솔 오류 0건                              |
+  | 내부 링크 49개                         | 모두 200                                                                                                               |
+  | 옛 주소 리다이렉트                     | 확인한 8개 모두 301                                                                                                    |
+  | Mermaid 번들                           | Mermaid가 없는 페이지는 JS 8개(압축 전 489KB), Mermaid 글은 JS 20개(1,269KB). 다이어그램이 있는 글에서만 추가로 받는다 |
+  | Lighthouse 13.8 (홈, 글 3개)           | SEO 100, 접근성 100, 권장사항 100, 성능 데스크톱 100 / 모바일 94~98, CLS 0                                             |
+  - Lighthouse에서 찾아 고친 것: 한글 글꼴이 늦게 도착하면서 생긴 화면 밀림(CLS 0.14 → 0, 글꼴 `display: 'optional'`), 코드 하이라이트 색 대비 부족(테마를 `github-light-default`로 바꾸고 두 색을 진하게), 파비콘 404(`app/icon.svg` 추가), 달력 링크의 접근 가능한 이름이 보이는 숫자로 시작하지 않는 문제.
+  - **아직 못 한 것:** 구글 리치 결과 테스트는 공개 주소가 있어야 하고, 이 작업 환경에서는 구글 검색 도구에 접속할 수 없다. 8단계 배포 후 글 주소 하나를 https://search.google.com/test/rich-results 에 넣어 확인한다. JSON-LD에는 구글이 BlogPosting에 권장하는 `headline`, `image`, `datePublished`, `dateModified`, `author`(name, url)를 모두 넣었다.
+  - 이 환경에서는 `NEXT_PUBLIC_SITE_URL`이 없어 sitemap·canonical 주소가 `http://localhost:3000`으로 나온다. Vercel에서는 프로덕션 주소가 들어간다.
 
 ## 7단계. 샘플 포스트 (카테고리별 2개)
 

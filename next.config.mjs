@@ -58,7 +58,17 @@ const withMDX = createMDX({
       [
         '@shikijs/rehype',
         {
-          themes: { light: 'github-light', dark: 'github-dark' },
+          themes: {
+            light: 'github-light-default',
+            dark: 'github-dark-default',
+          },
+          // 코드 블록 배경(#F1F0EB) 위에서 4.5:1이 안 되는 두 색을 진하게 바꾼다(6단계 Lighthouse).
+          colorReplacements: {
+            'github-light-default': {
+              '#6e7781': '#5f6872',
+              '#8250df': '#7643d0',
+            },
+          },
           langs: SHIKI_LANGS,
           defaultLanguage: 'text',
         },

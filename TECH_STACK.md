@@ -227,6 +227,11 @@ vega.textMetrics.width = (item, text) => {
 - `Mermaid`는 화면 근처에 왔을 때(IntersectionObserver) 불러오고, `<html class="dark">`가 바뀌면 다시 그린다.
 - `YouTube`는 썸네일을 누를 때 `youtube-nocookie.com` 플레이어를 불러온다. 썸네일은 `unoptimized`로 유튜브 이미지를 그대로 쓴다(Vercel 이미지 최적화 한도를 쓰지 않음).
 
+### 글꼴, 코드 색 (6단계 Lighthouse 결과로 정함)
+
+- IBM Plex Sans KR은 `display: 'optional'`로 불러온다. `'swap'`이면 글꼴이 늦게 도착할 때 줄바꿈이 바뀌어 CLS가 0.14까지 나왔다.
+- Shiki 테마는 `github-light-default` / `github-dark-default`. 라이트 테마의 `#6e7781`(주석)과 `#8250df`는 코드 배경 `#F1F0EB` 위에서 4.5:1이 안 돼서 `colorReplacements`로 `#5f6872`, `#7643d0`으로 바꾼다.
+
 ### 이미지
 
 - 이미지는 `public/posts/<slug>/`에 두고, 글에서는 `![](/posts/<slug>/a.png)`로 참조한다.

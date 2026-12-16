@@ -399,3 +399,8 @@
 .dark .today-dot {
   background: var(--cat);
 }
+
+/* 데모 컴포넌트의 슬라이더 색 */
+.patrol-demo input[type='range'] {
+  accent-color: var(--ink);
+}
