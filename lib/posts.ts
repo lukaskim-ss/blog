@@ -10,6 +10,8 @@ export const POSTS_DIR = path.join(process.cwd(), 'posts');
 
 const FILE_RE = /^(\d{4}-\d{2}-\d{2})-([a-z0-9]+(?:-[a-z0-9]+)*)\.(mdx?)$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+// 태그도 주소(/tags/{tag})가 되므로 영어 소문자·숫자·하이픈만 허용한다.
+const TAG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export type PostMeta = {
   slug: string;
@@ -56,6 +58,9 @@ function readMeta(file: string): PostMeta {
   const tags = Array.isArray(data.tags)
     ? data.tags.map((t) => String(t).trim().toLowerCase()).filter(Boolean)
     : [];
+  for (const t of tags)
+    if (!TAG_RE.test(t))
+      fail(file, `태그는 영어 소문자·숫자·하이픈만 쓸 수 있습니다: ${t}`);
 
   return {
     slug,

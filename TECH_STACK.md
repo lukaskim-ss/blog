@@ -220,12 +220,18 @@ vega.textMetrics.width = (item, text) => {
 - Mermaid를 쓰는 글에서만 약 2.33MB(brotli 압축 시 약 523KB)가 추가로 로드된다. 쓰지 않는 페이지에는 포함되지 않는 것을 확인했다.
 - 그려지기 전에 `min-height`로 자리를 잡아 레이아웃 밀림(CLS)을 막는다.
 
+### 코드 블록 → 컴포넌트 연결 (2단계에서 확인)
+
+- Shiki가 모르는 언어(`mermaid`, `vega-lite`)의 코드 블록은 `<pre><code class="language-xxx">`로 남는다. `mdx-components.tsx`의 `pre`에서 이 클래스를 보고 `Mermaid`, `VegaChart`로 바꾼다. `.md`와 `.mdx` 모두 동작한다.
+- `VegaChart`는 라이트·다크 SVG를 두 벌 만들고 CSS로 하나만 보여준다. SVG에는 `viewBox`가 있어서 `max-width: 100%`로 줄어든다. 서버 SVG라 마우스 툴팁은 없고, 대신 `데이터 표 보기`(`<details>`)를 붙인다.
+- `Mermaid`는 화면 근처에 왔을 때(IntersectionObserver) 불러오고, `<html class="dark">`가 바뀌면 다시 그린다.
+- `YouTube`는 썸네일을 누를 때 `youtube-nocookie.com` 플레이어를 불러온다. 썸네일은 `unoptimized`로 유튜브 이미지를 그대로 쓴다(Vercel 이미지 최적화 한도를 쓰지 않음).
+
 ### 이미지
 
 - 이미지는 `public/posts/<slug>/`에 두고, 글에서는 `![](/posts/<slug>/a.png)`로 참조한다.
 
 ## 아직 검증하지 않은 것
 
-- `mdx-components.tsx`에서 `mermaid`·`vega-lite` 코드 블록을 컴포넌트로 연결하는 부분
 - Vercel 빌드 환경에서의 동작 (폰트, 이미지 최적화 할당량, 함수 번들 크기)
 - MathJax로 대체하는 경우
