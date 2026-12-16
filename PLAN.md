@@ -8,16 +8,31 @@
   - 나중에 광고를 붙일 수 있어야 한다.
 - 진행 방식: 단계마다 `next build`와 화면을 확인하고 커밋한다.
 
-## 시작 전에 정할 것
+## 결정 사항
 
-| # | 항목 | 추천 | 결정 |
-|---|---|---|---|
-| 1 | 자체 도메인 | 처음부터 자체 도메인 사용. 나중에 옮기면 검색 순위와 색인을 다시 쌓아야 함. 애드센스가 `*.vercel.app` 주소를 받아주는지는 확인하지 못함 | |
-| 2 | 기존 글 15개의 카테고리 | C++·C# 기술 글이라 4번 슬롯에 "프로그래밍" 카테고리 추가 | |
-| 3 | 테스트용 글 (`test.md`, `test2.md`, `korean-test.md` 등) | 삭제 | |
-| 4 | URL 규칙 | 파일명(영문 slug)을 URL로 쓰고 고정. 기존 주소는 301 리다이렉트 | |
-| 5 | 다크 모드 기본색 | 카테고리 색을 검증한 `#191919`를 바탕으로 정함 | |
-| 6 | 블로그 이름 | 정해질 때까지 `my.log` 사용. 도메인과 함께 결정 | |
+| # | 항목 | 결정 |
+|---|---|---|
+| 1 | 자체 도메인 | **미정 (사용자가 알아보는 중).** 처음부터 자체 도메인을 쓰는 것을 추천. 갱신가 기준으로 `.com`, `.page`, `.dev`가 연 $10~13 수준. 8단계 배포 전까지 정하면 되므로 다른 단계는 먼저 진행한다 |
+| 2 | 기존 글 15개의 카테고리 | **"프로그래밍" 카테고리 추가** (카테고리 색 4번 슬롯 `#B1489E` / 다크 `#C55BB1`) |
+| 3 | 테스트용 글 | **삭제** (`test.md`, `test2.md`, `korean-test.md` 등. 1단계에서 목록을 확인한 뒤 삭제) |
+| 4 | 글 주소(URL) 규칙 | **`/posts/{영문-slug}`로 고정.** 기존 주소는 301 리다이렉트. 세부 규칙은 아래 "글 주소 규칙" 참고 |
+| 5 | 다크 모드 기본색 | **`#191919` 바탕으로 3단계에서 정한다.** 정한 값은 `DESIGN.md`에 반영 |
+| 6 | 블로그 이름 | **정해질 때까지 `my.log`를 임시로 사용.** 도메인과 함께 결정 |
+
+## 글 주소 규칙
+
+근거: 구글 공식 가이드("URL structure best practices")는 ID 번호 대신 읽을 수 있는 단어를 쓰고, 단어는 하이픈(-)으로 구분하고 밑줄(_)은 피하라고 권한다.
+
+1. **글 주소는 `/posts/{slug}`** 형식으로 한다. 카테고리와 날짜는 주소에 넣지 않는다(카테고리를 바꿔도 주소가 유지되도록).
+2. **파일명이 곧 주소다.** 파일명 앞의 날짜는 정렬용이고, 주소를 만들 때는 뗀다.
+   - 예: `posts/2026-12-16-enemy-patrol-ai.mdx` → `/posts/enemy-patrol-ai`
+3. **slug는 3~5단어**로, 영어 소문자·숫자·하이픈만 쓴다. 한글 slug는 쓰지 않는다(공유할 때 `%EC%A0%81...`처럼 깨져 보이기 때문).
+4. **같은 주제가 이어지면** 끝에 번호를 붙인다. 예: `running-habit-week-2`
+5. **한 번 정한 주소는 바꾸지 않는다.** 바꿔야 하면 기존 주소에서 301 리다이렉트를 건다.
+6. **다른 페이지 주소:** 카테고리는 `/category/{slug}`, 태그는 `/tags/{tag}`
+7. **주소 끝 슬래시는 하나로 통일**하고, 모든 페이지에 canonical로 대표 주소를 지정한다.
+8. **기존 글 15개:** 영문 slug를 제안해서 사용자 확인을 받은 뒤 바꾸고, 지금 주소(제목 기반)에서 301 리다이렉트를 건다.
+   - 예: `20210101_csharp - async await 원리.md` → `/posts/csharp-async-await`
 
 ## 0단계. 프로젝트 초기화
 
@@ -34,8 +49,9 @@
 - `lib/posts.ts`: `fs`와 `gray-matter`로 글 목록과 메타데이터를 읽는다.
 - frontmatter 형식: `title`, `date`, `updated`, `category`, `tags`, `summary`, `image`
   - `summary`는 meta description으로, `image`는 대표 이미지(OG)로 쓴다.
-- 기존 글 15개의 frontmatter를 새 형식으로 옮긴다.
-- 파일명을 영문 slug로 바꾸고, 기존 주소는 `next.config`의 `redirects`로 301 리다이렉트한다.
+- 테스트용 글을 삭제한다(삭제할 목록을 먼저 확인).
+- 남은 기존 글의 frontmatter를 새 형식으로 옮기고, 카테고리는 "프로그래밍"으로 지정한다.
+- 기존 글의 영문 slug를 제안해서 사용자 확인을 받는다. 그다음 파일명을 `{날짜}-{slug}` 형식으로 바꾸고, 기존 주소는 `next.config`의 `redirects`로 301 리다이렉트한다("글 주소 규칙" 참고).
 - **확인:** 기존 `.md` 글이 모두 빌드되는지, `<details>`·`<span>` 같은 HTML이 사라지지 않는지
 
 ## 2단계. 본문 렌더링 컴포넌트
@@ -49,6 +65,7 @@
 ## 3단계. 화면과 SEO 마크업 (`DESIGN.md` 기준)
 
 - 디자인 토큰을 Tailwind 테마로 옮기고, 글꼴은 `next/font/google`로 불러온다.
+- 다크 모드 기본색을 `#191919` 바탕으로 정하고, 카테고리 색 대비를 다시 검증해서 `DESIGN.md`에 반영한다.
 - 공통: 헤더, 푸터, 다크 모드 토글
 - 홈: 소개 영역, 카테고리 필터, 월별 목록, 사이드바(달력, 카테고리, 태그, 구독)
 - 글 상세: 글 머리, 본문, 목차, 이전/다음 글, 같은 카테고리의 다른 글
@@ -112,6 +129,7 @@
 ## 참고 자료
 
 - [Next.js 공식 문서 – sitemap.xml / robots.txt / JSON-LD / Metadata](https://github.com/vercel/next.js/tree/canary/docs/01-app)
+- [Google Search Central – URL structure best practices](https://developers.google.com/search/docs/crawling-indexing/url-structure)
 - [Google – EEA·영국·스위스 광고 동의 관리(CMP) 요구사항](https://support.google.com/adsense/answer/13554116?hl=en)
 - [Google AdSense – EU 사용자 동의 정책](https://support.google.com/adsense/answer/7670013?hl=en)
 - [Google 검색 센터 – 검색엔진 최적화 시작하기](https://developers.google.com/search/docs/fundamentals/get-started?hl=ko)
