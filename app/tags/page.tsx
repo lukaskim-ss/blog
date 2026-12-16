@@ -1,24 +1,34 @@
-import { getTagDatas, TagData } from '@/lib/tags';
+import type { Metadata } from 'next';
 import Link from 'next/link';
+import { getAllTags } from '@/lib/posts';
+import { pageMeta } from '@/lib/seo';
 
-function Tags() {
-  const tagDatas = getTagDatas();
+export const metadata: Metadata = pageMeta({
+  title: '태그',
+  description: '태그별 기록 모음',
+  path: '/tags',
+});
 
+export default function TagsPage() {
+  const tags = getAllTags();
   return (
-    <main className="w-full max-w-3xl lg:max-w-4xl mx-auto px-4 md:px-16">
-      <div className="max-w-[65ch] lg:max-w-3xl mx-auto flex flex-wrap gap-2 items-center">
-        {tagDatas.map((tagData: TagData) => (
-          <Link
-            className="text-2xl lg:text-4xl font-extrabold rounded-md px-2 py-1 hover:text-sky-600"
-            href={`/tags/${tagData.tag}`}
-            key={tagData.tag}
-          >
-            {tagData.tag}({tagData.count})
-          </Link>
+    <main className="mx-auto max-w-[1120px] px-5 pt-12 pb-24 sm:px-8 sm:pt-16">
+      <h1 className="text-[32px] leading-[1.3] font-bold tracking-[-0.02em] sm:text-[44px]">
+        태그
+      </h1>
+      <ul className="mt-10 flex max-w-[720px] flex-wrap gap-2 font-mono text-sm">
+        {tags.map(({ tag, count }) => (
+          <li key={tag}>
+            <Link
+              href={`/tags/${tag}`}
+              className="inline-flex min-h-11 items-center gap-2 rounded-md border border-line bg-surface px-3"
+            >
+              #{tag}
+              <span className="text-muted">{count}</span>
+            </Link>
+          </li>
         ))}
-      </div>
+      </ul>
     </main>
   );
 }
-
-export default Tags;
