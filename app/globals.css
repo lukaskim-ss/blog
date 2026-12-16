@@ -263,12 +263,18 @@
   color: var(--muted);
   text-align: center;
 }
+.post-body .vega-chart-table,
 .vega-chart-table {
   margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
   font-size: 14px;
 }
+.post-body .vega-chart-table summary,
 .vega-chart-table summary {
   display: inline-flex;
+  font-weight: 400;
   align-items: center;
   min-height: 44px;
   cursor: pointer;

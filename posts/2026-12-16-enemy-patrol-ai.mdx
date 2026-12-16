@@ -1,0 +1,75 @@
+---
+title: 'AI에게 적 캐릭터의 순찰 패턴을 맡겨봤다'
+date: '2026-12-16'
+category: gamedev
+tags: ['devlog', 'godot', 'state-machine', 'sample']
+summary: '적이 순찰하다 플레이어를 발견하면 쫓아오는 AI를 상태 머신으로 만든 기록(샘플 글). 직접 움직여 보는 데모, 상태 다이어그램, GDScript 코드, 거리 공식을 담았다.'
+---
+
+import { PatrolDemo } from '@/components/mdx/demos/PatrolDemo';
+
+<Callout title="샘플 글">
+  이 글은 블로그의 `.mdx` 기능을 보여주기 위한 **샘플 글**입니다. 실제 개발 기록이 아닙니다.
+</Callout>
+
+오늘은 적 캐릭터가 정해진 길을 순찰하다가 플레이어를 발견하면 쫓아오게 만드는 작업을 했다. 처음에는 AI에게 통째로 맡겨보고, 어디까지 쓸 만한지 확인하는 게 목표였다.
+
+## 직접 움직여 보기
+
+아래 데모에서 플레이어(사각형)를 움직이면 적(원)의 상태가 바뀐다. 안쪽 원이 발견 거리, 바깥 점선 원이 놓치는 거리다.
+
+<PatrolDemo />
+
+## 상태는 세 개로 나눴다
+
+AI가 처음 준 코드는 조건문이 한 함수에 다 섞여 있었다. 읽기 어려워서 상태를 순찰, 추격, 복귀 세 개로 나누는 것부터 다시 시작했다.
+
+```mermaid
+stateDiagram-v2
+  [*] --> 순찰
+  순찰 --> 추격: 발견 거리 안
+  추격 --> 복귀: 놓치는 거리 밖
+  복귀 --> 추격: 다시 발견
+  복귀 --> 순찰: 순찰 지점 도착
+```
+
+## 발견 판정은 거리로
+
+시야각까지 넣으면 복잡해져서, 일단 플레이어와의 거리만으로 판정했다.
+
+$$
+d = \sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}
+$$
+
+```gdscript
+# enemy.gd
+enum State { PATROL, CHASE, RETURN }
+
+@export var sight_range := 110.0
+@export var lose_range := 150.0
+var state := State.PATROL
+
+func _physics_process(delta: float) -> void:
+    var d := global_position.distance_to(player.global_position)
+    match state:
+        State.PATROL:
+            if d < sight_range:
+                state = State.CHASE
+        State.CHASE:
+            if d > lose_range:
+                state = State.RETURN
+        State.RETURN:
+            if d < sight_range:
+                state = State.CHASE
+```
+
+<Callout type="tip">
+  발견 거리와 놓치는 거리를 같게 두면 경계에서 상태가 계속 바뀐다. 놓치는 거리를 조금 더 길게 잡으면(히스테리시스) 해결된다. 위 데모에서 여유 거리를 0으로 두고 확인할 수 있다.
+</Callout>
+
+## AI가 잘한 것, 못한 것
+
+- 잘한 것: 상태 머신의 뼈대와 이동 코드는 거의 그대로 썼다.
+- 못한 것: 상태가 경계에서 흔들리는 문제는 직접 찾아서 고쳤다.
+
+내일은 시야각을 넣어서 등 뒤로는 못 보게 만들 예정이다.

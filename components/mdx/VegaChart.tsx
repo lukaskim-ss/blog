@@ -32,7 +32,7 @@ function vegaConfig(t: ChartTheme) {
   return {
     background: null,
     font: 'IBM Plex Sans KR, sans-serif',
-    padding: 4,
+    padding: { left: 10, right: 10, top: 6, bottom: 6 },
     view: { stroke: null },
     range: { category: t.category },
     axis: {
