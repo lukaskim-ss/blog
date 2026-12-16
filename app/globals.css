@@ -2,14 +2,245 @@
 @plugin '@tailwindcss/typography';
 @import 'katex/dist/katex.min.css';
 
-/* 다크 모드는 <html class="dark">로 켠다(3단계에서 토글 연결). */
+/* 다크 모드는 <html class="dark">로 켠다. */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ---------- 디자인 토큰 (DESIGN.md) ---------- */
+:root {
+  --bg: #fafaf7;
+  --surface: #ffffff;
+  --ink: #1a1a1a;
+  --body: #2b2a27;
+  --secondary: #4a4945;
+  --muted: #5f5e59;
+  --future: #737270;
+  --border: #e6e4de;
+  --divider: #efede8;
+  --strong: #1a1a1a;
+  --code-bg: #f1f0eb;
+  --on-strong: #ffffff;
+  --tint: 10%;
+  --shadow: 0 1px 2px rgb(26 26 26 / 0.04), 0 6px 16px rgb(26 26 26 / 0.04);
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #191919;
+  --surface: #222221;
+  --ink: #ededea;
+  --body: #d9d8d3;
+  --secondary: #c4c2bc;
+  --muted: #a3a19b;
+  --future: #8c8a85;
+  --border: #33322f;
+  --divider: #2a2927;
+  --strong: #ededea;
+  --code-bg: #222221;
+  --on-strong: #191919;
+  --tint: 18%;
+  --shadow: none;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: var(--font-plex), 'IBM Plex Sans KR', system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), 'JetBrains Mono', ui-monospace, monospace;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-body: var(--body);
+  --color-secondary: var(--secondary);
+  --color-muted: var(--muted);
+  --color-future: var(--future);
+  --color-line: var(--border);
+  --color-divider: var(--divider);
+  --color-strong: var(--strong);
+  --color-code: var(--code-bg);
+  --color-on-strong: var(--on-strong);
+}
+
+/* ---------- 기본 (base 레이어: Tailwind 유틸리티가 이길 수 있게) ---------- */
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--ink);
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    font-family: var(--font-sans);
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+/* 카테고리 색: 요소에 --cat-light / --cat-dark를 넣고 이 클래스를 쓴다. */
+.cat {
+  --cat: var(--cat-light);
+}
+.dark .cat {
+  --cat: var(--cat-dark);
+}
+
+/* ---------- 본문 (글 상세) ---------- */
+.post-body {
+  font-size: 17px;
+  line-height: 1.85;
+  color: var(--body);
+}
+.post-body > * + * {
+  margin-top: 1.25em;
+}
+.post-body h2,
+.post-body h3,
+.post-body h4 {
+  color: var(--ink);
+  font-weight: 700;
+  scroll-margin-top: 24px;
+}
+.post-body h2 {
+  margin-top: 56px;
+  font-size: 26px;
+  line-height: 1.4;
+}
+.post-body h3 {
+  margin-top: 40px;
+  font-size: 21px;
+  line-height: 1.45;
+}
+.post-body h4 {
+  margin-top: 32px;
+  font-size: 18px;
+  line-height: 1.5;
+}
+.post-body h2 + *,
+.post-body h3 + *,
+.post-body h4 + * {
+  margin-top: 16px;
+}
+.post-body a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--muted);
+  text-underline-offset: 3px;
+}
+.post-body a:hover {
+  text-decoration-color: var(--ink);
+}
+.post-body strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+.post-body ul,
+.post-body ol {
+  padding-left: 1.4em;
+}
+.post-body ul {
+  list-style: disc;
+}
+.post-body ol {
+  list-style: decimal;
+}
+.post-body li + li,
+.post-body li > ul,
+.post-body li > ol {
+  margin-top: 0.5em;
+}
+.post-body li::marker {
+  color: var(--muted);
+}
+.post-body blockquote {
+  padding-left: 1em;
+  border-left: 2px solid var(--border);
+  color: var(--secondary);
+}
+.post-body hr {
+  margin-block: 48px;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+.post-body :not(pre) > code {
+  padding: 0.15em 0.4em;
+  border-radius: 4px;
+  background: var(--code-bg);
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  color: var(--ink);
+}
+.post-body table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.post-body th,
+.post-body td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+.post-body th {
+  color: var(--ink);
+  font-weight: 700;
+  border-bottom-color: var(--strong);
+}
+.post-body details {
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.post-body summary {
+  cursor: pointer;
+  font-weight: 500;
+  color: var(--ink);
+}
+.post-body img {
+  border-radius: 8px;
+}
+.post-body figure figcaption,
+.post-figure figcaption {
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* 수식: 넘치면 가로 스크롤 */
+.post-body .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 4px;
+}
+
 /* ---------- 코드 블록 (Shiki 두 테마) ---------- */
+.post-body pre {
+  padding: 20px 24px;
+  border-radius: 8px;
+  background: var(--code-bg) !important;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.7;
+  word-break: normal;
+}
+.post-body pre code {
+  font-family: inherit;
+}
 .dark .shiki,
 .dark .shiki span {
   color: var(--shiki-dark) !important;
-  background-color: var(--shiki-dark-bg) !important;
 }
 
 /* ---------- 차트 (Vega-Lite, 라이트·다크 SVG 두 벌) ---------- */
@@ -27,67 +258,88 @@
 .vega-chart figcaption,
 .mermaid figcaption,
 .youtube figcaption {
-  margin-top: 0.5rem;
-  font-size: 0.875rem;
-  color: #5f5e59;
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--muted);
+  text-align: center;
 }
 .vega-chart-table {
-  margin-top: 0.5rem;
-  font-size: 0.875rem;
+  margin-top: 8px;
+  font-size: 14px;
 }
 .vega-chart-table summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   cursor: pointer;
-  color: #4a4945;
+  color: var(--secondary);
 }
 .vega-chart-table table {
-  margin-top: 0.5rem;
   border-collapse: collapse;
 }
 .vega-chart-table th,
 .vega-chart-table td {
-  padding: 0.25rem 0.75rem;
-  border-bottom: 1px solid #e6e4de;
+  padding: 4px 12px;
+  border-bottom: 1px solid var(--border);
   text-align: left;
 }
 
-/* ---------- 다이어그램 (Mermaid) ---------- */
+/* ---------- 다이어그램 (Mermaid): 카드 안에 ---------- */
 .mermaid {
   min-height: 12rem;
+  padding: 32px 24px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
 }
 .mermaid-svg svg {
+  display: block;
   max-width: 100%;
   height: auto;
   margin-inline: auto;
 }
 .mermaid-source {
+  margin: 0;
   white-space: pre-wrap;
-  font-size: 0.875rem;
-  color: #5f5e59;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--muted);
 }
 
-/* ---------- 메모 박스 ---------- */
+/* ---------- 메모 박스: 카드 + 아이콘 ---------- */
 .callout {
-  margin-block: 1.75rem;
-  padding: 1rem 1.25rem;
-  border-left: 3px solid #4a4945;
-  border-radius: 0 12px 12px 0;
-  background: #f1f0eb;
+  display: flex;
+  gap: 14px;
+  padding: 20px 24px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 16px;
+  line-height: 1.75;
 }
-.callout[data-type='tip'] {
-  border-left-color: #0b7a50;
+.callout-icon {
+  flex: 0 0 20px;
+  margin-top: 4px;
+  color: var(--secondary);
 }
-.callout[data-type='warning'] {
-  border-left-color: #b4470f;
+.callout[data-type='tip'] .callout-icon {
+  color: #0b7a50;
+}
+.callout[data-type='warning'] .callout-icon {
+  color: #b4470f;
+}
+.dark .callout[data-type='tip'] .callout-icon {
+  color: #339468;
+}
+.dark .callout[data-type='warning'] .callout-icon {
+  color: #d36333;
 }
 .callout-title {
-  margin: 0 0 0.25rem;
   font-weight: 700;
+  color: var(--ink);
 }
-.callout-body > :first-child {
-  margin-top: 0;
-}
-.callout-body > :last-child {
-  margin-bottom: 0;
+.callout-body > * + * {
+  margin-top: 0.75em;
 }
 
 /* ---------- 유튜브 ---------- */
@@ -95,7 +347,7 @@
   position: relative;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: 8px;
   background: #1a1a1a;
 }
 .youtube-frame iframe,
@@ -132,4 +384,12 @@
 .youtube-frame button:hover .youtube-play,
 .youtube-frame button:focus-visible .youtube-play {
   background: #c4302b;
+}
+
+/* 달력: 오늘 칸(진한 배경) 위의 점은 밝게 */
+.today-dot {
+  background: color-mix(in srgb, var(--cat) 45%, white);
+}
+.dark .today-dot {
+  background: var(--cat);
 }

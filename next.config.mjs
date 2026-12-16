@@ -50,6 +50,7 @@ const withMDX = createMDX({
       'remark-mdx-frontmatter',
       'remark-gfm',
       'remark-math',
+      local('remark-demote-headings.mjs'),
     ],
     rehypePlugins: [
       ['rehype-raw', { passThrough: MDX_NODES }],
@@ -63,6 +64,8 @@ const withMDX = createMDX({
         },
       ],
       'rehype-slug',
+      local('rehype-toc-export.mjs'),
+      local('rehype-image-size.mjs'),
     ],
   },
 });
