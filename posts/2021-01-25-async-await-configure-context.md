@@ -1,12 +1,13 @@
 ---
-title: Async/Await - Best Practices in Asynchronous Programming 3편 - Configure Context
-date: '2021-01-25T13:03:00.000Z'
+title: 'Async/Await - Best Practices in Asynchronous Programming 3편 - Configure Context'
+date: '2021-01-25'
+category: programming
 tags: ['csharp', 'async', 'await']
+summary: 'Async/Await Best Practices 3편. ConfigureAwait(false)로 컨텍스트 복귀를 피하는 방법과 주의점을 정리한다.'
 ---
 
 _Async/Await - Best Practices in Asynchronous Programming_ 시리즈의 세 번째 규칙 *Configure Context*를 정리해보자. 이제 다 끝나간다.
 
-<!-- end -->
 
 # Configure Context
 

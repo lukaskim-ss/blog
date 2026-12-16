@@ -51,10 +51,13 @@
 
 ```txt
 posts/                     # .md와 .mdx를 섞어서 보관
-  20201214_iocp.md
-  new-post.mdx
+  2020-12-14-windows-iocp-overview.md   # → /posts/windows-iocp-overview
+  2026-12-16-enemy-patrol-ai.mdx        # → /posts/enemy-patrol-ai
 public/posts/<slug>/       # 글에 쓰는 이미지
 plugins/                   # 로컬 rehype 플러그인
+lib/categories.ts          # 카테고리 정의(이름, 슬롯 색)
+lib/posts.ts               # 글 목록과 frontmatter 읽기·검사
+redirects.mjs              # 옛 주소 → 새 주소 301
 app/posts/[slug]/page.tsx  # 동적 import로 글 렌더링
 mdx-components.tsx         # App Router에서 필수
 ```
@@ -147,36 +150,32 @@ export default rehypeKatex;
 
 ### app/posts/[slug]/page.tsx (핵심 부분)
 
+글 목록과 메타데이터는 `lib/posts.ts`가 `fs`와 `gray-matter`로 읽는다. 파일명 `YYYY-MM-DD-{slug}.md(x)`에서 날짜를 떼어 주소를 만든다.
+
 ```tsx
-import fs from 'node:fs';
-import path from 'node:path';
-
-const dir = path.join(process.cwd(), 'posts');
-const files = () => fs.readdirSync(dir).filter((f) => /\.mdx?$/.test(f));
-
-export async function generateStaticParams() {
-  return files().map((f) => ({ slug: f.replace(/\.mdx?$/, '') }));
-}
 export const dynamicParams = false;
 
-export default async function Page({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
-  const slug = decodeURIComponent((await params).slug);
-  const file = files().find((f) => f.replace(/\.mdx?$/, '') === slug)!;
-  // 확장자별로 import 템플릿을 고정해서 분기한다
-  const { default: Post, frontmatter } = file.endsWith('.mdx')
-    ? await import(`@/posts/${slug}.mdx`)
-    : await import(`@/posts/${slug}.md`);
-  return (
-    <article className="prose dark:prose-invert">
-      <Post />
-    </article>
-  );
+export function generateStaticParams() {
+  return getAllPosts().map((p) => ({ slug: p.slug }));
+}
+
+export default async function PostPage({ params }) {
+  const post = getPost((await params).slug);
+  if (!post) notFound();
+  // 파일명 전체로 import한다. posts/ 폴더의 모든 .md/.mdx가 미리 컴파일된다.
+  const { default: Content } = await import(`@/posts/${post.file}`);
+  return <Content />;
 }
 ```
+
+- 확장자를 템플릿에 고정해서 나누면(`` `@/posts/${name}.mdx` ``) 그 확장자 파일이 하나도 없을 때 Turbopack 빌드가 `Module not found`로 실패한다(2026-12-16 확인). 그래서 파일명 전체로 import한다.
+
+### redirects.mjs (옛 주소 301)
+
+- 옛 블로그 주소는 제목을 변환한 값(`/posts/IOCP+-+개요`)이었다. `next.config.mjs`의 `redirects()`로 새 주소에 연결한다.
+- `source`에서 `+`는 path-to-regexp의 특수 문자라서 `\+`로 이스케이프한다.
+- 한글은 `encodeURIComponent`로 퍼센트 인코딩해서 넣어야 매칭된다. 소문자 hex로 요청해도 매칭되는 것을 확인했다.
+- `permanent: true`는 308을 돌려준다. 301을 쓰려고 `statusCode: 301`로 지정한다.
 
 ## 주의사항
 

@@ -1,12 +1,13 @@
 ---
-title: IOCP - ::WSARecv
-date: '2020-12-19T13:03:00.000Z'
+title: 'IOCP - ::WSARecv'
+date: '2020-12-19'
+category: programming
 tags: ['winapi', 'cpp']
+summary: 'IOCP 서버에서 쓰는 ::WSARecv의 기본 사용법을 정리한다.'
 ---
 
 `::WSARecv`의 기본적인 사용법 정리
 
-<!-- end -->
 
 # ::WSARecv
 

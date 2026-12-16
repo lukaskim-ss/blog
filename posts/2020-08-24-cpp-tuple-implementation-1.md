@@ -1,12 +1,13 @@
 ---
-title: c++ tuple 따라하기 2편
-date: '2020-08-24T00:00:00.000Z'
+title: 'c++ tuple 따라하기 1편'
+date: '2020-08-24'
+category: programming
 tags: ['cpp', 'std', 'tuple']
+summary: 'template 공부를 겸해 std::tuple을 직접 구현해 본다. 사용법을 기준으로 기능을 하나씩 추가하는 1편.'
 ---
 
 c++ standard library에서 제공하는 다양한 자료구조들은 사용하기에는 매우 쉽지만 막상 실제로 구현해보려하면 쉽지가 않다. template을 공부할겸 해서 `std::tuple`을 직접 구현해보기로 했다. 사용방법을 기반으로 기능을 하나씩 추가하면서 완성해보자. 음... 쉬운 과정은 아니다.
 
-<!-- end -->
 
 # tuple의 사용 예시
 

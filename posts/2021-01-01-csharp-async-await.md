@@ -1,12 +1,13 @@
 ---
-title: C# async/await 원리
-date: '2021-01-01T13:03:00.000Z'
+title: 'C# async/await 원리'
+date: '2021-01-01'
+category: programming
 tags: ['csharp', 'async', 'await']
+summary: 'C# 컴파일러가 async 메서드를 상태 머신(IAsyncStateMachine)으로 바꾸는 과정을 IL 코드로 살펴보며 async/await의 원리를 정리한다.'
 ---
 
 .NET Framework 4.5에 *async*와 `await`가 추가되면서 `Asynchronous Programming`을 보다 쉽게 작성할 수 있게 됐다. 문제는 잘 사용하기에는 쉽지 않다는 것. `.NET`환경에서 `async`와 `await`에 대해 정리해보자.
 
-<!-- end -->
 
 # async/await 사용 예제
 

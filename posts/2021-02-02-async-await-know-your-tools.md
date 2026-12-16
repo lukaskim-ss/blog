@@ -1,12 +1,13 @@
 ---
-title: Async/Await - Best Practices in Asynchronous Programming 4편 - Know Your Tools
-date: '2021-02-02T13:03:00.000Z'
+title: 'Async/Await - Best Practices in Asynchronous Programming 4편 - Know Your Tools'
+date: '2021-02-02'
+category: programming
 tags: ['csharp', 'async', 'await']
+summary: 'Async/Await Best Practices 4편. 작업 생성, 취소, 진행률 보고, 공유 자원 동기화 등 async/await에서 자주 만나는 문제별로 쓸 도구를 정리한다.'
 ---
 
 _Async/Await - Best Practices in Asynchronous Programming_ 시리즈의 마지막이다. _Know Your Tools_ 시작해보자.
 
-<!-- end -->
 
 # Know Your Tools
 

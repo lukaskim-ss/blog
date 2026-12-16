@@ -1,12 +1,13 @@
 ---
-title: IOCP - 개요
-date: '2020-12-14T13:03:00.000Z'
+title: 'IOCP - 개요'
+date: '2020-12-14'
+category: programming
 tags: ['winapi', 'cpp']
+summary: 'Windows IOCP(I/O Completion Port)를 활용하기 위한 주요 함수를 정리한다.'
 ---
 
 IOCP를 활용하기 위한 주요 함수들 정리
 
-<!-- end -->
 
 # ::CreateIoCompletionPort
 

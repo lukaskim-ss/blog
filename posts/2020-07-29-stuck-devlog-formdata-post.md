@@ -1,12 +1,13 @@
 ---
-title: Stuck 개발(삽질)일지 01 - POST로 FormData 전송하기
-date: '2020-07-29T00:00:00.000Z'
+title: 'Stuck 개발(삽질)일지 01 - POST로 FormData 전송하기'
+date: '2020-07-29'
+category: programming
 tags: ['dotnet', 'react', 'csharp', 'javascript']
+summary: 'HTML form의 파일과 값을 FormData로 .NET 백엔드 POST API에 보낼 때 겪은 삽질과, 제대로 받으려면 맞춰야 할 점(input name, IFormFile, [FromForm])을 정리한 개발 일지.'
 ---
 
 Html의 form으로 작성된 파일과 값들을 백엔드에 POST로 보내서 처리해야하는 상황. 기존에 작성해놨던 API로 그대로 받으려고 했더니... 역시나 안된다. 문제를 해결하는데 있어 주의해야 할 점을 정리해보자.
 
-<!-- end -->
 
 대강 구글링을 해봤더니 stackoverflow에 `multipart/form-data`를 설정하면 된다고 하더라. MS의 메뉴얼에도 역시 관련 내용이 적혀있었고...ㅋ 메뉴얼을 더 읽어보지 않고 `multipart/form-data`를 여기저기 설정하면서 삽질은 길어졌다. 역시 메뉴얼을 제대로 읽어봤어야 했다ㅠ
 

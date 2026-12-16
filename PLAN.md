@@ -14,10 +14,10 @@
 | --- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1   | 자체 도메인             | **미정 (사용자가 알아보는 중).** 처음부터 자체 도메인을 쓰는 것을 추천. 갱신가 기준으로 `.com`, `.page`, `.dev`가 연 $10~13 수준. 8단계 배포 전까지 정하면 되므로 다른 단계는 먼저 진행한다 |
 | 2   | 기존 글 15개의 카테고리 | **"프로그래밍" 카테고리 추가** (카테고리 색 4번 슬롯 `#B1489E` / 다크 `#C55BB1`)                                                                                                            |
-| 3   | 테스트용 글             | **삭제** (`test.md`, `test2.md`, `korean-test.md` 등. 1단계에서 목록을 확인한 뒤 삭제)                                                                                                      |
+| 3   | 테스트용 글             | **삭제 완료** (1단계): `test.md`, `test2.md`, `korean-test.md`(tuple 1편과 본문 동일), `pre-rendering.md`, `ssg-ssr.md`(Next.js 튜토리얼 예제), `public/resources/202502_report.png`        |
 | 4   | 글 주소(URL) 규칙       | **`/posts/{영문-slug}`로 고정.** 기존 주소는 301 리다이렉트. 세부 규칙은 아래 "글 주소 규칙" 참고                                                                                           |
 | 5   | 다크 모드 기본색        | **`#191919` 바탕으로 3단계에서 정한다.** 정한 값은 `DESIGN.md`에 반영                                                                                                                       |
-| 6   | 블로그 이름             | **정해질 때까지 `my.log`를 임시로 사용.** 도메인과 함께 결정                                                                                                                                |
+| 6   | 블로그 이름             | **`lukas.log`로 확정** (2026-12-16)                                                                                                                                                         |
 
 ## 글 주소 규칙
 
@@ -31,8 +31,20 @@
 5. **한 번 정한 주소는 바꾸지 않는다.** 바꿔야 하면 기존 주소에서 301 리다이렉트를 건다.
 6. **다른 페이지 주소:** 카테고리는 `/category/{slug}`, 태그는 `/tags/{tag}`
 7. **주소 끝 슬래시는 하나로 통일**하고, 모든 페이지에 canonical로 대표 주소를 지정한다.
-8. **기존 글 15개:** 영문 slug를 제안해서 사용자 확인을 받은 뒤 바꾸고, 지금 주소(제목 기반)에서 301 리다이렉트를 건다.
-   - 예: `20210101_csharp - async await 원리.md` → `/posts/csharp-async-await`
+8. **기존 글:** 지금 주소(제목 기반)에서 새 주소로 301 리다이렉트를 건다(`redirects.mjs`). 1단계에서 아래처럼 바꿨다.
+
+   | 옛 파일                                              | 새 주소                                |
+   | ---------------------------------------------------- | -------------------------------------- |
+   | `20190422_cpp_member_function_call_and_this_call.md` | `/posts/cpp-member-function-thiscall`  |
+   | `20200720_project_stuck.md`                          | `/posts/stuck-devlog-formdata-post`    |
+   | `20200824_cpp_tuple_01.md`                           | `/posts/cpp-tuple-implementation-1`    |
+   | `20201214_iocp.md`                                   | `/posts/windows-iocp-overview`         |
+   | `20201219_wsarecv.md`                                | `/posts/windows-iocp-wsarecv`          |
+   | `20210101_csharp - async await 원리.md`              | `/posts/csharp-async-await`            |
+   | `20210111_01_Avoid Async Void.md`                    | `/posts/async-await-avoid-async-void`  |
+   | `20210118_02_Async all the way.md`                   | `/posts/async-await-all-the-way`       |
+   | `20210125_03_Configure Context.md`                   | `/posts/async-await-configure-context` |
+   | `20210202_04_Know Your Tools.md`                     | `/posts/async-await-know-your-tools`   |
 
 ## 0단계. 프로젝트 초기화
 
@@ -54,6 +66,11 @@
 - 남은 기존 글의 frontmatter를 새 형식으로 옮기고, 카테고리는 "프로그래밍"으로 지정한다.
 - 기존 글의 영문 slug를 제안해서 사용자 확인을 받는다. 그다음 파일명을 `{날짜}-{slug}` 형식으로 바꾸고, 기존 주소는 `next.config`의 `redirects`로 301 리다이렉트한다("글 주소 규칙" 참고).
 - **확인:** 기존 `.md` 글이 모두 빌드되는지, `<details>`·`<span>` 같은 HTML이 사라지지 않는지
+- **완료 (2026-12-16):**
+  - 테스트용 글 5개와 그 글만 쓰던 이미지를 지웠다. 남은 글 10개를 `{날짜}-{slug}.md`로 바꾸고 frontmatter에 `category: programming`과 `summary`를 넣었다. 요약 표시용이던 `<!-- end -->`는 `summary`로 대신해서 지웠다.
+  - 빌드 성공(글 10개 정적 생성). `<details>`·`<span>`이 HTML에 남는 것과 옛 주소 10개가 모두 301로 넘어가는 것을 `next start`로 확인했다.
+  - 임시 `.mdx` 글로 JSX, KaTeX, 화학식(`\ce{}`), GDScript 하이라이트, ` ```mermaid ` 블록 보존을 확인하고 지웠다.
+  - 블로그 이름을 `lukas.log`로 바꿨다.
 
 ## 2단계. 본문 렌더링 컴포넌트
 

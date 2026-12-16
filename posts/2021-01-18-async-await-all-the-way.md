@@ -1,12 +1,13 @@
 ---
-title: Async/Await - Best Practices in Asynchronous Programming 2편 - Async all the way
-date: '2021-01-18T13:03:00.000Z'
+title: 'Async/Await - Best Practices in Asynchronous Programming 2편 - Async all the way'
+date: '2021-01-18'
+category: programming
 tags: ['csharp', 'async', 'await']
+summary: 'Async/Await Best Practices 2편. 동기 코드와 비동기 코드를 섞을 때 생기는 교착 상태와, 끝까지 async로 작성해야 하는 이유를 정리한다.'
 ---
 
 지난 포스트(_Avoid Async Void_)에 이어서 *Async/Await - Best Practices in Asynchronous Programming*의 두 번째 규칙 *Async all the way*를 정리해보자.
 
-<!-- end -->
 
 # Async all the way
 
