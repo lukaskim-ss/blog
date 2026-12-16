@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 import { CATEGORIES } from '@/lib/categories';
+import { pageMeta } from '@/lib/seo';
 import { SITE } from '@/lib/site';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: '소개',
   description: `${SITE.name} 소개. ${SITE.description}`,
-  alternates: { canonical: '/about' },
-};
+  path: '/about',
+});
 
 export default function AboutPage() {
   return (

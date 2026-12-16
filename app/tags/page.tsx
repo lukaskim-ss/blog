@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getAllTags } from '@/lib/posts';
+import { pageMeta } from '@/lib/seo';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: '태그',
   description: '태그별 기록 모음',
-  alternates: { canonical: '/tags' },
-};
+  path: '/tags',
+});
 
 export default function TagsPage() {
   const tags = getAllTags();

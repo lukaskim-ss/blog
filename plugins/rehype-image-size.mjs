@@ -11,6 +11,10 @@ export default function rehypeImageSize() {
     visit(tree, 'element', (node) => {
       if (node.tagName !== 'img') return;
       const src = node.properties?.src;
+      // 검색 엔진과 화면 낭독기를 위해 대체 문구를 반드시 쓴다.
+      if (!node.properties?.alt) {
+        throw new Error(`본문 이미지에 대체 문구(alt)가 없습니다: ${src}`);
+      }
       if (typeof src !== 'string' || !src.startsWith('/')) return;
       if (node.properties.width && node.properties.height) return;
       const file = path.join(publicDir, decodeURIComponent(src.split('?')[0]));

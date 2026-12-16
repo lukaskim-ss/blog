@@ -5,8 +5,10 @@ import { AdSlot } from '@/components/AdSlot';
 import { CategoryLabel } from '@/components/CategoryLabel';
 import { Toc, type TocItem } from '@/components/Toc';
 import { getCategory } from '@/lib/categories';
-import { dotDate, shortDate } from '@/lib/format';
+import { dotDate, kstTime, shortDate } from '@/lib/format';
 import { getAllPosts, getPost, getPostsByCategory } from '@/lib/posts';
+import { pageMeta } from '@/lib/seo';
+import { absoluteUrl, SITE } from '@/lib/site';
 
 export const dynamicParams = false;
 
@@ -20,9 +22,28 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = getPost((await params).slug);
   if (!post) return {};
   return {
-    title: post.title,
-    description: post.summary,
-    alternates: { canonical: `/posts/${post.slug}` },
+    ...pageMeta({
+      title: post.title,
+      description: post.summary,
+      path: `/posts/${post.slug}`,
+      image: post.image
+        ? { url: post.image, alt: post.title }
+        : {
+            url: `/posts/${post.slug}/opengraph-image`,
+            alt: post.title,
+            width: 1200,
+            height: 630,
+          },
+      openGraph: {
+        type: 'article',
+        publishedTime: kstTime(post.date),
+        modifiedTime: kstTime(post.updated ?? post.date),
+        section: getCategory(post.category)?.name,
+        tags: post.tags,
+        authors: [SITE.author],
+      },
+    }),
+    keywords: post.tags,
   };
 }
 
@@ -45,8 +66,32 @@ export default async function PostPage({ params }: Props) {
     .filter((p) => p.slug !== slug)
     .slice(0, 5);
 
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.title,
+    description: post.summary,
+    datePublished: kstTime(post.date),
+    dateModified: kstTime(post.updated ?? post.date),
+    inLanguage: 'ko-KR',
+    url: absoluteUrl(`/posts/${post.slug}`),
+    mainEntityOfPage: absoluteUrl(`/posts/${post.slug}`),
+    image: absoluteUrl(post.image ?? `/posts/${post.slug}/opengraph-image`),
+    articleSection: category.name,
+    keywords: post.tags.join(', '),
+    author: { '@type': 'Person', name: SITE.author, url: absoluteUrl('/about') },
+    publisher: { '@type': 'Person', name: SITE.author, url: absoluteUrl('/') },
+  };
+
   return (
     <main className="mx-auto max-w-[1120px] px-5 pt-8 pb-24 sm:px-8 sm:pt-12">
+      <script
+        type="application/ld+json"
+        // Next.js 공식 가이드: '<'를 이스케이프해서 스크립트 삽입을 막는다.
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c'),
+        }}
+      />
       <Link
         href="/"
         className="inline-flex min-h-11 items-center gap-1.5 text-sm text-muted hover:text-ink"

@@ -13,3 +13,13 @@ export function shortDate(date: string): string {
 export function monthLabel(date: string): string {
   return `${date.slice(0, 4)}년 ${Number(date.slice(5, 7))}월`;
 }
+
+/** 'YYYY-MM-DD' → 한국 시간 자정의 ISO 8601 문자열 (구조화 데이터, RSS용) */
+export function kstTime(date: string): string {
+  return `${date}T00:00:00+09:00`;
+}
+
+/** RSS용 RFC 822 날짜 */
+export function rfc822(date: string): string {
+  return new Date(kstTime(date)).toUTCString();
+}

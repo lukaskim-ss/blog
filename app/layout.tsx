@@ -21,9 +21,35 @@ const jetbrains = JetBrains_Mono({
   variable: '--font-jetbrains',
 });
 
+// 검색 포털 소유 확인 값은 Vercel 환경 변수로 넣는다(8단계).
+const naver = process.env.NAVER_SITE_VERIFICATION;
+
 export const metadata: Metadata = {
-  title: { default: SITE.name, template: `%s | ${SITE.name}` },
+  metadataBase: new URL(SITE.url),
+  title: {
+    default: `${SITE.name} · ${SITE.title}`,
+    template: `%s | ${SITE.name}`,
+  },
   description: SITE.description,
+  applicationName: SITE.name,
+  authors: [{ name: SITE.author, url: '/about' }],
+  alternates: {
+    canonical: '/',
+    types: {
+      'application/rss+xml': [{ url: '/feed.xml', title: `${SITE.name} RSS` }],
+    },
+  },
+  openGraph: {
+    type: 'website',
+    siteName: SITE.name,
+    locale: SITE.locale,
+    url: '/',
+  },
+  twitter: { card: 'summary_large_image' },
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION,
+    other: naver ? { 'naver-site-verification': naver } : undefined,
+  },
 };
 
 export const viewport: Viewport = {

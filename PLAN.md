@@ -108,6 +108,21 @@
 - **구조화 데이터(JSON-LD):** 글 페이지에 `BlogPosting`을 넣는다. Next.js 공식 가이드대로 `<script>`로 넣고, `<`를 `<`로 바꿔 XSS를 막는다.
 - **OG 이미지:** 글마다 자동 생성한다.
 - **검색 포털 소유 확인:** 구글 Search Console과 네이버 서치어드바이저의 확인 메타 태그를 넣는다(Metadata API의 `verification`).
+- **완료 (2026-12-16):**
+  - 모든 페이지에 title, description, canonical, Open Graph, Twitter 카드(`summary_large_image`)를 넣었다(`lib/seo.ts`). 글 페이지는 `og:type=article`과 작성일·태그를 넣는다.
+  - `/sitemap.xml`(글, 카테고리, 태그, 소개), `/robots.txt`(모든 로봇 허용 + sitemap 주소), `/feed.xml`(RSS 2.0, 최근 30개)을 만든다.
+  - 글 페이지에 `BlogPosting`, 홈에 `WebSite` JSON-LD를 넣었다(`<`는 `\u003c`로 바꿈).
+  - OG 이미지는 사이트 기본(`/opengraph-image`)과 글마다(`/posts/{slug}/opengraph-image`) 빌드할 때 만든다. 한글 글꼴은 Google Fonts에서 이미지에 쓰는 글자만 받는다(빌드 환경에서 `fonts.googleapis.com` 접속 필요).
+  - 본문 이미지는 `next/image`로 바꾸고, 빌드할 때 크기를 읽는다. 대체 문구(alt)가 없으면 빌드가 실패한다.
+  - 하위 폴더의 `opengraph-image` 파일보다 페이지 설정의 `openGraph.images`가 우선하는 것을 빌드로 확인해서, 글 페이지는 자기 이미지 주소를 직접 넘긴다.
+- **Vercel 환경 변수 (8단계에서 설정):**
+
+  | 이름                         | 용도                                                      |
+  | ---------------------------- | --------------------------------------------------------- |
+  | `NEXT_PUBLIC_SITE_URL`       | 대표 주소(도메인). 없으면 Vercel 프로덕션 주소를 쓴다     |
+  | `GOOGLE_SITE_VERIFICATION`   | Search Console 소유 확인 값                               |
+  | `NAVER_SITE_VERIFICATION`    | 서치어드바이저 소유 확인 값                               |
+  | `NEXT_PUBLIC_ADSENSE_CLIENT` | 애드센스 게시자 ID(`ca-pub-…`). 넣으면 광고 자리가 생긴다 |
 
 ## 5단계. 광고 준비
 

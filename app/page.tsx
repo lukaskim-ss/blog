@@ -3,7 +3,19 @@ import { HomeSidebar } from '@/components/HomeSidebar';
 import { PostList } from '@/components/PostList';
 import { dotDate } from '@/lib/format';
 import { getAllPosts } from '@/lib/posts';
+import { pageMeta } from '@/lib/seo';
 import { SITE } from '@/lib/site';
+
+export const metadata = pageMeta({ description: SITE.description, path: '/' });
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITE.name,
+  description: SITE.description,
+  url: SITE.url,
+  inLanguage: 'ko-KR',
+};
 
 export default function HomePage() {
   const posts = getAllPosts();
@@ -11,6 +23,12 @@ export default function HomePage() {
 
   return (
     <main className="mx-auto max-w-[1120px] px-5 pt-12 pb-24 sm:px-8 sm:pt-16">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c'),
+        }}
+      />
       <section className="max-w-[720px]">
         {latest && (
           <p className="mb-4 font-mono text-sm text-muted">

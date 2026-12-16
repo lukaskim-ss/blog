@@ -6,6 +6,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react';
+import Image from 'next/image';
 import { Callout } from '@/components/mdx/Callout';
 import { Mermaid } from '@/components/mdx/Mermaid';
 import { VegaChart } from '@/components/mdx/VegaChart';
@@ -35,8 +36,41 @@ function Pre(props: ComponentPropsWithoutRef<'pre'>) {
   return <pre {...props} />;
 }
 
+// 본문 이미지. rehype-image-size가 넣은 width·height로 자리를 미리 잡는다.
+// title을 쓰면(![설명](/a.png "캡션")) 아래에 캡션을 붙인다.
+function Img(props: ComponentPropsWithoutRef<'img'>) {
+  const { src, alt, title, width, height } = props;
+  if (typeof src !== 'string') return null;
+  const img =
+    width && height ? (
+      <Image
+        src={src}
+        alt={alt ?? ''}
+        width={Number(width)}
+        height={Number(height)}
+        sizes="(max-width: 768px) 100vw, 720px"
+        className="h-auto w-full"
+      />
+    ) : (
+      // 외부 이미지는 크기를 알 수 없어 그대로 둔다.
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={src} alt={alt ?? ''} loading="lazy" decoding="async" />
+    );
+  return title ? (
+    <span className="post-figure block">
+      {img}
+      <span className="mt-2.5 block text-center text-sm text-muted">
+        {title}
+      </span>
+    </span>
+  ) : (
+    img
+  );
+}
+
 const components: MDXComponents = {
   pre: Pre,
+  img: Img,
   Callout,
   Mermaid,
   VegaChart,

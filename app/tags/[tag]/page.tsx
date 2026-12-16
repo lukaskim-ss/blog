@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { PostList } from '@/components/PostList';
 import { getAllTags, getPostsByTag } from '@/lib/posts';
+import { pageMeta } from '@/lib/seo';
 
 export const dynamicParams = false;
 
@@ -14,11 +15,11 @@ type Props = { params: Promise<{ tag: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { tag } = await params;
-  return {
+  return pageMeta({
     title: `#${tag}`,
     description: `'${tag}' 태그가 붙은 기록 모음`,
-    alternates: { canonical: `/tags/${tag}` },
-  };
+    path: `/tags/${tag}`,
+  });
 }
 
 export default async function TagPage({ params }: Props) {

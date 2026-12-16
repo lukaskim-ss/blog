@@ -6,6 +6,7 @@ import { HomeSidebar } from '@/components/HomeSidebar';
 import { PostList } from '@/components/PostList';
 import { CATEGORIES, getCategory } from '@/lib/categories';
 import { getPostsByCategory } from '@/lib/posts';
+import { pageMeta } from '@/lib/seo';
 
 export const dynamicParams = false;
 
@@ -18,11 +19,11 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const c = getCategory((await params).slug);
   if (!c) return {};
-  return {
+  return pageMeta({
     title: c.name,
     description: `${c.name} 기록 모음. ${c.description}`,
-    alternates: { canonical: `/category/${c.slug}` },
-  };
+    path: `/category/${c.slug}`,
+  });
 }
 
 export default async function CategoryPage({ params }: Props) {
