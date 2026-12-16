@@ -117,18 +117,26 @@
   - 하위 폴더의 `opengraph-image` 파일보다 페이지 설정의 `openGraph.images`가 우선하는 것을 빌드로 확인해서, 글 페이지는 자기 이미지 주소를 직접 넘긴다.
 - **Vercel 환경 변수 (8단계에서 설정):**
 
-  | 이름                         | 용도                                                      |
-  | ---------------------------- | --------------------------------------------------------- |
-  | `NEXT_PUBLIC_SITE_URL`       | 대표 주소(도메인). 없으면 Vercel 프로덕션 주소를 쓴다     |
-  | `GOOGLE_SITE_VERIFICATION`   | Search Console 소유 확인 값                               |
-  | `NAVER_SITE_VERIFICATION`    | 서치어드바이저 소유 확인 값                               |
-  | `NEXT_PUBLIC_ADSENSE_CLIENT` | 애드센스 게시자 ID(`ca-pub-…`). 넣으면 광고 자리가 생긴다 |
+  | 이름                                                              | 용도                                                                               |
+  | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+  | `NEXT_PUBLIC_SITE_URL`                                            | 대표 주소(도메인). 없으면 Vercel 프로덕션 주소를 쓴다                              |
+  | `GOOGLE_SITE_VERIFICATION`                                        | Search Console 소유 확인 값                                                        |
+  | `NAVER_SITE_VERIFICATION`                                         | 서치어드바이저 소유 확인 값                                                        |
+  | `NEXT_PUBLIC_ADSENSE_CLIENT`                                      | 애드센스 게시자 ID(`ca-pub-…`). 넣으면 애드센스 스크립트와 `ads.txt` 내용이 생긴다 |
+  | `NEXT_PUBLIC_ADSENSE_SLOT_POST_TOP` / `_POST_BOTTOM` / `_SIDEBAR` | 자리별 광고 단위 ID. 넣은 자리만 광고가 나온다                                     |
+  | `NEXT_PUBLIC_CONTACT_EMAIL`                                       | 문의 페이지에 공개할 이메일                                                        |
 
 ## 5단계. 광고 준비
 
 - **필수 페이지:** 소개, 개인정보처리방침, 연락처 페이지
 - **`public/ads.txt`:** 넣을 자리만 만들어 두고, 내용은 애드센스 승인 후 받는 값으로 채운다.
 - **유럽 방문자 동의 배너:** 유럽(EEA)·영국·스위스 방문자에게 맞춤 광고를 보여주려면 구글 인증 CMP(동의 관리 도구)가 필수다(구글 공식 정책). 광고를 켤 때 구글의 "개인 정보 보호 및 메시지" 기능으로 해결한다.
+- **완료 (2026-12-16):**
+  - `/privacy`(개인정보처리방침), `/contact`(문의) 페이지를 만들고 푸터와 sitemap에 넣었다. 소개(`/about`)는 3단계에서 만들었다.
+  - 개인정보처리방침은 실제로 처리하는 것만 적었다: Vercel 서버 기록, 다크 모드 설정(localStorage), 누를 때만 불러오는 YouTube, 그리고 광고를 켜면 적용되는 애드센스 쿠키 안내.
+  - 문의 페이지의 이메일은 저장소에 적지 않고 `NEXT_PUBLIC_CONTACT_EMAIL`로 넣는다. 넣기 전에는 "연락처를 준비하고 있습니다"로 나온다.
+  - `/ads.txt`는 `NEXT_PUBLIC_ADSENSE_CLIENT`를 넣으면 `google.com, pub-…, DIRECT, f08c47fec0942fa0` 한 줄이 자동으로 생긴다.
+  - 애드센스 스크립트와 광고 자리는 게시자 ID와 광고 단위 ID를 넣었을 때만 나온다. 임시 ID로 빌드해서 나오는 것을, 빼고 빌드해서 사라지는 것을 확인했다.
 
 ## 6단계. 전체 검증
 

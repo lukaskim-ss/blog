@@ -36,5 +36,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       entry(`/tags/${tag}`, latest(getPostsByTag(tag)))
     ),
     entry('/about'),
+    entry('/privacy'),
+    entry('/contact'),
   ];
 }

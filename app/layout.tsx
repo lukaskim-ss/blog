@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { IBM_Plex_Sans_KR, JetBrains_Mono } from 'next/font/google';
+import Script from 'next/script';
 import { SiteFooter } from '@/components/SiteFooter';
 import { SiteHeader } from '@/components/SiteHeader';
 import { THEME_INIT_SCRIPT } from '@/components/ThemeToggle';
@@ -23,6 +24,7 @@ const jetbrains = JetBrains_Mono({
 
 // 검색 포털 소유 확인 값은 Vercel 환경 변수로 넣는다(8단계).
 const naver = process.env.NAVER_SITE_VERIFICATION;
+const adsenseClient = process.env.NEXT_PUBLIC_ADSENSE_CLIENT;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -85,6 +87,14 @@ export default function RootLayout({
           {children}
         </div>
         <SiteFooter />
+        {adsenseClient && (
+          <Script
+            async
+            strategy="afterInteractive"
+            crossOrigin="anonymous"
+            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClient}`}
+          />
+        )}
       </body>
     </html>
   );
